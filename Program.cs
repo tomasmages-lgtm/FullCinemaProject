@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens.Experimental;
+using CinemaWebAppliation.Models;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +20,6 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-
 /*
 for DataBaseConnection  
 */
@@ -27,7 +28,7 @@ for DataBaseConnection
 
 // default scheme in add identity is cookie authentication scheme
 // but we want to use jwt bearer authentication scheme so we need to add it in add identity method
-builder.Services.AddIdentity<ApplicationDbContext, IdentityRole>(options =>
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     /* Default Identity options in Password*/
     options.Password.RequireDigit = true;
@@ -65,11 +66,20 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience=false,
         ValidateLifetime=true,
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]!)),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]!)),
     };
 });
 
 
+
+
+
+
+
+
+
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 // Configure the HTTP request pipeline.
@@ -81,6 +91,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication(); // add authentication middleware to the pipeline before authorization middleware
 app.UseAuthorization();
 
 app.MapControllers();
