@@ -1,5 +1,7 @@
 ﻿using CinemaWebAppliation.Models;
 using CinemaWebApplication.DTOS.Request;
+using CinemaWebApplication.Services;
+using CinemaWebApplication.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -17,13 +19,15 @@ namespace CinemaWebApplication.Areas.Identity
     public class AuthController : ControllerBase
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         // we do injection and it has been registered already
-
         private readonly IEmailSender _emailSender;
-        public AuthController(UserManager<ApplicationUser> userManager, IEmailSender emailSender)
+        private readonly ITokenService _tokenService;
+        public AuthController(UserManager<ApplicationUser> userManager, IEmailSender emailSender, ITokenService tokenService)
         {
             _userManager = userManager;
             _emailSender = emailSender;
+            _tokenService = tokenService; // dont forget registeration
         }
 
         [HttpPost("Register")]
@@ -77,9 +81,21 @@ namespace CinemaWebApplication.Areas.Identity
         }
 
         [HttpPost("Login")]
-        public IActionResult Login() {
-            // قيد العمل 
-            return Ok();
+        public async Task<IActionResult> Login(LoginDto loginDto)
+        {
+            // Find User
+            var user = await _userManager.FindByEmailAsync(loginDto.Email);
+            if (user is null) return Unauthorized("Invalid Email or Password");
+            // Check Email Confirmation
+            if (!await _userManager.IsEmailConfirmedAsync(user)) return Unauthorized("Plz Confirm Your Email");
+            //CheckPassword
+            var Result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, lockoutOnFailure: true);
+            if (Result.IsLockedOut) return Unauthorized("Your Account is Temporarily Locked");
+            if (!Result.Succeeded) return Unauthorized("Invalid Email or Password");
+
+            // Generate Token
+            var Token=_tokenService.GenerateJWTToken(user);
+            return Ok(Token);// Waiting to Create Login Response
         }
 
 

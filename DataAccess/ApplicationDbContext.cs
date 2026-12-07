@@ -6,6 +6,7 @@ namespace CinemaWebApplication.DataAccess
 {
     public class ApplicationDbContext :IdentityDbContext<ApplicationUser>
     {
+        
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options): base(options) { }
 
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
@@ -32,6 +33,7 @@ namespace CinemaWebApplication.DataAccess
 
         public DbSet<BookingSeat> BookingSeats { get; set; }
         public DbSet<Payment> Payments { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -7,6 +7,10 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens.Experimental;
 using CinemaWebAppliation.Models;
 using System.Text;
+using CinemaWebApplication.Settings;
+using CinemaWebApplication.Services;
+using CinemaWebApplication.Services.Interfaces;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,7 +27,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 /*
 for DataBaseConnection  
 */
-
 
 
 // default scheme in add identity is cookie authentication scheme
@@ -62,25 +65,37 @@ builder.Services.AddAuthentication(options =>
 }).AddJwtBearer(options => {
     options.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidateIssuer=false,
-        ValidateAudience=false,
-        ValidateLifetime=true,
+        ValidateIssuer = true,
+        ValidateAudience = false,
+        ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["JWT:Issure"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]!)),
     };
 });
 
+//builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"))
+// --> do binding only if there exists any error (Mising Properties in binding will be (default))
+
+builder.Services.AddOptions<EmailSettings>()
+    .Bind(builder.Configuration.GetSection("EmailSettings"))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddOptions<TokenSettings>()
+    .Bind(builder.Configuration.GetSection("JWT"))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 
-
-
-
+//Registerations
+builder.Services.AddScoped<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, EmailService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 
 
 
 builder.Services.AddAuthorization();
-
 var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
