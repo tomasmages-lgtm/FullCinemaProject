@@ -37,7 +37,7 @@ namespace CinemaWebApplication.Services
             Message.Body = BodyBuilder.ToMessageBody();
 
             using var Client = new SmtpClient();
-            await Client.ConnectAsync(_EmailSettings.Host,_EmailSettings.Port, SecureSocketOptions.StartTls);
+            await Client.ConnectAsync(_EmailSettings.Host,_EmailSettings.Port, SecureSocketOptions.SslOnConnect);
             await Client.AuthenticateAsync(_EmailSettings.Email,_EmailSettings.AppPassword);
 
             await Client.SendAsync(Message);

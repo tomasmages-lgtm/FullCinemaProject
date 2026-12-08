@@ -23,11 +23,12 @@ namespace CinemaWebApplication.Areas.Identity
         // we do injection and it has been registered already
         private readonly IEmailSender _emailSender;
         private readonly ITokenService _tokenService;
-        public AuthController(UserManager<ApplicationUser> userManager, IEmailSender emailSender, ITokenService tokenService)
+        public AuthController(UserManager<ApplicationUser> userManager, IEmailSender emailSender, ITokenService tokenService, SignInManager<ApplicationUser> signInManager)
         {
             _userManager = userManager;
             _emailSender = emailSender;
             _tokenService = tokenService; // dont forget registeration
+            _signInManager = signInManager;
         }
 
         [HttpPost("Register")]
@@ -62,7 +63,7 @@ namespace CinemaWebApplication.Areas.Identity
             var ConfirmationLink = "https://localhost:7005/api/Identity/Auth/ConfirmEmail" + $"?userId={RegisteredUser.Id}&token={EncodedToken}";
             // Send ConfirmationEmail
 
-            await _emailSender.SendEmailAsync(RegisteredUser.Email, "Confirm Your Email", $"Please Confirm Your Email By Clicking this Link : {ConfirmationLink}");
+            await _emailSender.SendEmailAsync(RegisteredUser.Email, "Confirm Your Email", $"Please Click Here To <a href='{ConfirmationLink}'> Confirm </a> ");
             return Ok("Registeration Successfully PlZ Confirm Your Email");
         }
 
@@ -80,6 +81,27 @@ namespace CinemaWebApplication.Areas.Identity
             return Ok("Email Confirmed Successfully");
         }
 
+        [HttpGet("ResendEmail")]
+        public async Task<IActionResult> ResendConfirmationEmail(ResendConfirmationEmailDto resendConfirmationEmailDto) {
+            var user = await _userManager.FindByEmailAsync(resendConfirmationEmailDto.Email);
+
+            if (user == null || user.EmailConfirmed)
+            {
+                return Ok(
+                    "If the account requires confirmation, an email will be sent.");
+            }
+            // اوعا تبين للعدوووووووووووووووو نقطه
+             
+            var Token =await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            // I need to encode it to send it in link format string safe
+            var EncodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(Token));
+            // Now i will Create ConfirmationLink
+            var ConfirmationLink = "https://localhost:7005/api/Identity/Auth/ConfirmEmail" + $"?userId={user.Id}&Token={EncodedToken}";
+
+            await _emailSender.SendEmailAsync(user.Email, "Confirm Your Email", $"Please Click Here To <a href='{ConfirmationLink}'> Confirm </a>");
+            return Ok("If Account Needs Confirmation ,Email Confirmartion Will be Sent");
+        }
+
         [HttpPost("Login")]
         public async Task<IActionResult> Login(LoginDto loginDto)
         {
@@ -94,9 +116,10 @@ namespace CinemaWebApplication.Areas.Identity
             if (!Result.Succeeded) return Unauthorized("Invalid Email or Password");
 
             // Generate Token
-            var Token=_tokenService.GenerateJWTToken(user);
+            var Token=await _tokenService.GenerateJWTToken(user);
             return Ok(Token);// Waiting to Create Login Response
         }
+
 
 
     }
