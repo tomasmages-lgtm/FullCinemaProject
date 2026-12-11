@@ -2,6 +2,7 @@
 using CinemaWebApplication.DTOS.Request;
 using CinemaWebApplication.Services;
 using CinemaWebApplication.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -11,10 +12,9 @@ using Microsoft.Extensions.Configuration.UserSecrets;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
 
-namespace CinemaWebApplication.Areas.Identity
+namespace CinemaWebApplication.Controllers
 {
-    [Area("Identity")]
-    [Route("api/[area]/[controller]")]
+    [Route("api/[controller]")]
     [ApiController]
     public class AuthController : ControllerBase
     {
@@ -22,8 +22,8 @@ namespace CinemaWebApplication.Areas.Identity
         private readonly SignInManager<ApplicationUser> _signInManager;
         // we do injection and it has been registered already
         private readonly IEmailSender _emailSender;
-        private readonly ITokenService _tokenService;
-        public AuthController(UserManager<ApplicationUser> userManager, IEmailSender emailSender, ITokenService tokenService, SignInManager<ApplicationUser> signInManager)
+        private readonly IAccessTokenService _tokenService;
+        public AuthController(UserManager<ApplicationUser> userManager, IEmailSender emailSender, IAccessTokenService tokenService, SignInManager<ApplicationUser> signInManager)
         {
             _userManager = userManager;
             _emailSender = emailSender;
@@ -55,6 +55,7 @@ namespace CinemaWebApplication.Areas.Identity
             {
                 return BadRequest(Result.Errors);
             }
+
             // Generate Confirmation Token
             var Token = await _userManager.GenerateEmailConfirmationTokenAsync(RegisteredUser);
             // Encode Token For Url
@@ -119,6 +120,23 @@ namespace CinemaWebApplication.Areas.Identity
             var Token=await _tokenService.GenerateJWTToken(user);
             return Ok(Token);// Waiting to Create Login Response
         }
+
+        //[HttpPost("ForgetPassword")]
+        //public Task<IActionResult> ForgetPassword(ForgetPasswordDto forgetPasswordDto) { 
+
+
+        //}
+
+
+
+
+        [Authorize]
+        [HttpGet("Test")]
+        public IActionResult Test() {
+            return Ok("I Know You ✅");
+        }
+
+
 
 
 

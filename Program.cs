@@ -69,7 +69,7 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = false,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["JWT:Issure"],
+        ValidIssuer = builder.Configuration["JWT:Issuer"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]!)),
     };
 });
@@ -90,8 +90,8 @@ builder.Services.AddOptions<TokenSettings>()
 
 //Registerations
 builder.Services.AddScoped<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, EmailService>();
-builder.Services.AddScoped<ITokenService, TokenService>();
-
+//builder.Services.AddScoped<IAccessTokenService, AccessTokenService>();
+builder.Services.AddScoped<IAccessTokenService, AccessTokenService>();
 
 
 

@@ -10,11 +10,11 @@ using System.Text;
 
 namespace CinemaWebApplication.Services
 {
-    public class TokenService:ITokenService
+    public class AccessTokenService: IAccessTokenService
     {
         private readonly TokenSettings _TokenSettings;
         private readonly UserManager<ApplicationUser> _userManager;
-        public TokenService(IOptions <TokenSettings> tokenSettings, UserManager<ApplicationUser> userManager)
+        public AccessTokenService(IOptions <TokenSettings> tokenSettings, UserManager<ApplicationUser> userManager)
         {
 
             _userManager = userManager;

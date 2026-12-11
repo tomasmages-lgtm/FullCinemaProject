@@ -1,4 +1,5 @@
 ﻿using CinemaWebAppliation.Models;
+using CinemaWebApplication.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +35,7 @@ namespace CinemaWebApplication.DataAccess
         public DbSet<BookingSeat> BookingSeats { get; set; }
         public DbSet<Payment> Payments { get; set; }
 
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -204,6 +206,15 @@ namespace CinemaWebApplication.DataAccess
                 e.Property(x => x.Amount).HasPrecision(10, 2);
 
                 e.ToTable(t => t.HasCheckConstraint("CK_Payment_Amount", "[Amount] > 0"));
+            });
+
+            modelBuilder.Entity<RefreshToken>(entity =>
+            {
+                entity.Property(x => x.HashRefreshToken)
+                    .HasMaxLength(100);
+
+                entity.HasIndex(x => x.HashRefreshToken)
+                    .IsUnique();
             });
         }
     }
