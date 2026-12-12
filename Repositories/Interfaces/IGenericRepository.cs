@@ -2,11 +2,10 @@
 {
     public interface IGenericRepository<T> where T :class
     {
-        Task<T> GetOneByIdAsync(int id);
-        Task<IEnumerable<T>> GetAllAsync();
-        Task AddAsync(T entity);
+        Task<T?> GetOneByIdAsync(int id, CancellationToken cancellationToken = default);
+        Task<IEnumerable<T>> GetAllAsync(CancellationToken _cancellationToken=default);
+        Task AddAsync(T entity,CancellationToken cancellationToken=default);
 
-        Task SaveChangesAsync();
         void Update(T entity);
         void Remove(T entity);
 

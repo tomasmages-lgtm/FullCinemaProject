@@ -16,23 +16,21 @@ namespace CinemaWebApplication.Repositories
             _dbset = _Context.Set<T>(); // _Context.set<T> -> return a Dbset from this entity 
         }
 
-        public async Task AddAsync(T entity)
+        public async Task AddAsync(T entity,CancellationToken cancellationToken)
         {
-            await _dbset.AddAsync(entity);
+            await _dbset.AddAsync(entity, cancellationToken);
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync()
+        public async Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken) // it means this methode will recieve token
+                                                                                        // we know it will be came from controller and we do default in interface if we want
+                                                                                        // call it without cancelation token (make it default)
         {
-            return await _dbset.ToListAsync();
+            return await _dbset.ToListAsync(cancellationToken); //  تمرير ال token  الي العمليه الفعليه
         }
 
-        public async Task<T?> GetOneByIdAsync(int id)
+        public async Task<T?> GetOneByIdAsync(int id,CancellationToken cancellationToken)
         {
-            return await _dbset.FindAsync(id);
-        }
-        public Task SaveChangesAsync()
-        {
-            throw new NotImplementedException();
+            return await _dbset.FindAsync(id, cancellationToken);
         }
 
         public void Update(T entity)
