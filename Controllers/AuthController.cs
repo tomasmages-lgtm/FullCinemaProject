@@ -61,7 +61,7 @@ namespace CinemaWebApplication.Controllers
             // Encode Token For Url
             var EncodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(Token));
             // Create ConfirmationLink
-            var ConfirmationLink = "https://localhost:7005/api/Identity/Auth/ConfirmEmail" + $"?userId={RegisteredUser.Id}&token={EncodedToken}";
+            var ConfirmationLink = "https://localhost:7005/api/Auth/ConfirmEmail" + $"?userId={RegisteredUser.Id}&token={EncodedToken}";
             // Send ConfirmationEmail
 
             await _emailSender.SendEmailAsync(RegisteredUser.Email, "Confirm Your Email", $"Please Click Here To <a href='{ConfirmationLink}'> Confirm </a> ");
@@ -82,7 +82,7 @@ namespace CinemaWebApplication.Controllers
             return Ok("Email Confirmed Successfully");
         }
 
-        [HttpGet("ResendEmail")]
+        [HttpPost("ResendEmail")]
         public async Task<IActionResult> ResendConfirmationEmail(ResendConfirmationEmailDto resendConfirmationEmailDto) {
             var user = await _userManager.FindByEmailAsync(resendConfirmationEmailDto.Email);
 
